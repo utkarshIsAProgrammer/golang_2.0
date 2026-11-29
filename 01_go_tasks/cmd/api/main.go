@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"errors"
 	"log"
 	"net/http"
 	"os"
@@ -44,7 +45,7 @@ func main() {
 
 		// Start accepting HTTP requests.
 		// http.ErrServerClosed is expected when the server shuts down normally.
-		if err := server.ListenAndServe(); err != nil && err != http.ErrServerClosed {
+		if err := server.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
 			log.Printf("HTTP server error: %v", err)
 
 			// Send unexpected server errors to the main goroutine.
@@ -52,10 +53,15 @@ func main() {
 		}
 	}()
 
-	// Wait until the shutdown signal is received.
-	// NOTE: This currently waits only for the signal, not serverErr.
-	<-ctx.Done()
-	log.Println("Shutdown signal received")
+	// Wait for either an OS shutdown signal or an unexpected server error.
+	select {
+	case <-ctx.Done():
+		log.Println("Shutdown signal received")
+
+	case err := <-serverErr:
+		log.Printf("HTTP server failed: %v", err)
+		return
+	}
 
 	// Create a fresh context with a 10-second timeout for graceful shutdown.
 	// We use a fresh context because the signal context above is already cancelled.
@@ -68,9 +74,13 @@ func main() {
 	// Gracefully shut down the HTTP server.
 	// Stop accepting new connections and allow active requests to finish.
 	if err := server.Shutdown(shutdownCtx); err != nil {
-		log.Fatalf("Server forced to shutdown: %v", err)
+		log.Printf("Graceful shutdown failed: %v", err)
+
+		// Forcefully close all active connections.
+		if closeErr := server.Close(); closeErr != nil {
+			log.Printf("Forced shutdown failed: %v", closeErr)
+		}
 	}
 
-	// Log successful completion of graceful shutdown.
-	log.Println("Server exited cleanly")
+	log.Println("Server exited")
 }
