@@ -28,7 +28,7 @@ func main() {
 	slicedSlice := makeNumbers[3:6]
 	fmt.Println(slicedSlice)
 
-	// slice share underlying array
+	// slices are references
 	ogSlice := []string{"A", "B", "C", "D", "E", "F"}
 	fakeSlice := ogSlice[1:5]
 	fakeSlice[0] = "b"
