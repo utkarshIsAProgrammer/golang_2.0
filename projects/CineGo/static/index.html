@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CineGo seat booking demo</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <main>
+    <h1>CineGo seat booking</h1>
+    <p>This page shows shared seat holds. Holds expire after <strong>2 minutes</strong>.</p>
+
+    <div class="controls">
+      <label>Movie ID <input id="movie-id" value="movie-1"></label>
+      <label>User ID <input id="user-id" value="user-1"></label>
+    </div>
+
+    <p><strong>How to see the race:</strong> hold a seat as <code>user-1</code>, then change User ID to <code>user-2</code> or open this page in another browser. That seat will show as taken and cannot be held again.</p>
+
+    <h2>Seats</h2>
+    <div id="seat-map" aria-live="polite">Loading seats…</div>
+    <p id="status" role="status">Connecting…</p>
+
+    <section id="my-booking" hidden>
+      <h2>Your hold</h2>
+      <p id="hold-info"></p>
+      <button id="confirm" type="button">Confirm booking</button>
+      <button id="release" type="button">Release seat</button>
+    </section>
+
+    <p class="note">Availability refreshes every second. Open two browser windows to watch users see each other’s holds.</p>
+  </main>
+</body>
+</html>
